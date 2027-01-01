@@ -157,6 +157,26 @@ function scope() {
   for (let k = 0; k < 3; k++) { g.globalAlpha = [1, .7, .42][k]; g.beginPath(); for (let x = 0; x <= w; x += 2) { const y = h / 2 - sin(x * (.012 + f * .05) - phase + k * TAU / 3) * h * (.14 + .3 * f); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
 }
 
+// Wordmark: a gear, and the stator flux path of a real optimized pulse pattern.
+// Two-level, four angles per quarter wave, m = 1.1, solved for minimum flux distortion up to the 97th harmonic.
+const gear = $('#gear'), vector = $('#vector'), tip = $('#tip'), N = 3600, path = [];
+{
+  const angles = [7.8, 12.68, 81.17, 84.22].map(d => d * PI / 180);
+  const leg = x => { x = ((x % TAU) + TAU) % TAU; const s = x < PI ? 1 : -1; x %= PI; if (x > PI / 2) x = PI - x; return angles.filter(a => a < x).length % 2 ? -s : s; };
+  let a = 0, b = 0;
+  for (let i = 0; i < N; i++) { const x = (i + .5) / N * TAU, u = leg(x), v = leg(x - TAU / 3), w = leg(x + TAU / 3); path.push([a += (2 * u - v - w) / 3, b += (v - w) / Math.sqrt(3)]); }
+  const mid = k => path.reduce((s, p) => s + p[k], 0) / N, ca = mid(0), cb = mid(1);
+  const R = max(...path.map(p => Math.hypot(p[0] - ca, p[1] - cb)));
+  path.forEach(p => { p[0] = (p[0] - ca) * 40 / R; p[1] = (cb - p[1]) * 40 / R; });
+  $('#flux').setAttribute('d', 'M' + path.filter((_, i) => i % 6 === 0).map(p => p.map(v => v.toFixed(2)).join(' ')).join('L') + 'Z');
+}
+function word() {
+  const [x, y] = path[Math.floor(theta * 1.5 / TAU * N) % N];
+  gear.setAttribute('transform', `rotate(${theta * 28 % 360})`);
+  vector.setAttribute('x2', x); vector.setAttribute('y2', y); tip.setAttribute('cx', x); tip.setAttribute('cy', y);
+}
+word();
+
 // Throttle
 const btn = $('#throttle');
 const go = v => { thr = v; btn.classList.toggle('on', v); };
@@ -207,6 +227,7 @@ function step(now) {
     if (!calm) theta += dt * (.35 + f * 15);
     phase += dt * (1.2 + f * 22); mx += (tx - mx) * .05; my += (ty - my) * .05;
     rpmEl.textContent = Math.round(rpm).toLocaleString('en-US'); hzEl.textContent = Math.round(rpm / 60 * PAIRS).toLocaleString('en-US');
+    if (!calm && beat === 0) word();
     scope(); hum(true); if (gl && !calm) draw(dt);
   }
   requestAnimationFrame(step);
