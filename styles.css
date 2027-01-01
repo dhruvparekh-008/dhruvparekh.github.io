@@ -13,7 +13,10 @@ section:not(.stage),footer{padding:clamp(72px,10vw,150px) max(5vw,18px)}
 nav{position:fixed;z-index:10;top:14px;left:50%;transform:translateX(-50%);display:flex;background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;font-size:15px}
 nav a{display:flex;align-items:center;min-height:44px;padding:0 13px;text-decoration:none}
 nav a:hover{color:var(--copper)}
-@media(max-width:480px){nav{font-size:14px;padding:0 2px}nav a{padding:0 9px}nav .mark{display:none}}
+nav .learn{background:#fff;color:var(--ink);margin-right:-6px;border:solid var(--ink);border-width:4px 4px 4px 0;border-radius:6px;font-weight:650;background-clip:padding-box}
+nav .learn:hover{color:var(--red)}
+@media(max-width:480px){nav{font-size:14px;padding:0 2px}nav a{padding:0 7px}nav .mark,nav .learn span{display:none}nav .learn{margin-right:-2px;padding:0 10px}}
+@media(max-width:350px){nav{font-size:12.5px}nav a{padding:0 5px}}
 
 /* Stage: stacked and readable by default; .live turns it into the scroll film */
 .stage{background:var(--red);color:#fff;transition:background-color .6s,color .6s}
